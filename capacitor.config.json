@@ -1,0 +1,6 @@
+{
+  "appId": "com.jeremiecynthia.mariage",
+  "appName": "J&C Mariage",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#fbf7f0" }
+}

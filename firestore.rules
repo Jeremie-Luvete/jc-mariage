@@ -1,0 +1,57 @@
+rules_version = '2';
+// Règles de sécurité — Mariage Jérémie & Cynthia
+// ⚠️ Remplace l'adresse ci-dessous par TON e-mail (celui avec lequel tu te connectes).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function proprietaire() {
+      return request.auth != null && request.auth.token.email.lower() in ['EMAIL_DU_PROPRIETAIRE'];
+    }
+    function membre() {
+      return proprietaire() || (request.auth != null &&
+        exists(/databases/$(database)/documents/membres/$(request.auth.token.email.lower())));
+    }
+    function role() {
+      return proprietaire() ? 'admin'
+        : get(/databases/$(database)/documents/membres/$(request.auth.token.email.lower())).data.role;
+    }
+    function editeur() { return membre() && role() in ['admin', 'editeur']; }
+    function admin() { return membre() && role() == 'admin'; }
+
+    // Équipe
+    match /membres/{email} {
+      allow read: if request.auth != null && (membre() || email == request.auth.token.email.lower());
+      allow write: if admin();
+    }
+
+    // Réglages + liste de cadeaux : lisibles par les invités
+    match /config/{id} { allow read: if true; allow write: if admin(); }
+    match /cadeaux/{id} { allow read: if true; allow write: if editeur(); }
+
+    // Tables et préparatifs : équipe seulement
+    match /tables/{id} { allow read: if membre(); allow write: if editeur(); }
+    match /taches/{id} { allow read: if membre(); allow write: if editeur(); }
+
+    // Invités
+    match /invites/{id} {
+      // Un invité peut ouvrir SA fiche avec son lien (identifiant secret), mais pas lister les autres
+      allow get: if true;
+      allow list: if membre();
+      allow create, delete: if editeur();
+      allow update: if editeur() || reponseInvite();
+    }
+
+    // L'invité ne peut modifier que sa réponse et son statut (confirmé / décliné)
+    function reponseInvite() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let r = request.resource.data.reponse;
+      return changed.hasOnly(['reponse', 'statut'])
+        && r is map
+        && r.keys().hasOnly(['personnes', 'boissons', 'cadeaux', 'montant', 'libre', 'moyen', 'message', 'repondu_le'])
+        && r.personnes is int && r.personnes >= 0 && r.personnes <= resource.data.places
+        && r.montant is number && r.montant >= 0 && r.montant < 1000000
+        && r.message is string && r.message.size() <= 500
+        && (!changed.hasAny(['statut']) || request.resource.data.statut in ['confirme', 'decline']);
+    }
+  }
+}
