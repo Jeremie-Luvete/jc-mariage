@@ -30,8 +30,8 @@ export default function Guests({ can }) {
   const exportCsv = () => {
     const g = Object.fromEntries((cadeaux || []).map((c) => [c.id, c.nom]));
     downloadCSV(`invites-${type}.csv`, [
-      ["Nom", "Téléphone", "Catégorie", "Places", "Statut", "Personnes confirmées", "Table", "Boissons", "Cadeaux", "Montant ($)", "Moyen", "Reçu", "Message"],
-      ...list.map((i) => [i.nom, i.telephone, i.categorie, i.places, STATUTS[i.statut]?.label, i.reponse?.personnes ?? "", i.tableNom || "", (i.reponse?.boissons || []).join(", "), (i.reponse?.cadeaux || []).map((x) => g[x]).join(", "), i.reponse?.montant || "", i.reponse?.moyen || "", i.contributionRecue ? "Oui" : "", i.reponse?.message || ""]),
+      ["Nom", "Téléphone", "Catégorie", "Places", "Statut", "Personnes confirmées", "Événements", "Table", "Boissons", "Cadeaux", "Montant ($)", "Moyen", "Reçu", "Message"],
+      ...list.map((i) => [i.nom, i.telephone, i.categorie, i.places, STATUTS[i.statut]?.label, i.reponse?.personnes ?? "", CEREMONIES.filter((c) => (i.reponse?.evenements || []).includes(c.id)).map((c) => c.court).join(", "), i.tableNom || "", (i.reponse?.boissons || []).join(", "), (i.reponse?.cadeaux || []).map((x) => g[x]).join(", "), i.reponse?.montant || "", i.reponse?.moyen || "", i.contributionRecue ? "Oui" : "", i.reponse?.message || ""]),
     ]);
   };
 
@@ -156,6 +156,7 @@ function GuestView({ g, cfg, cadeaux, can, onClose, onEdit }) {
           <h3 style={{ marginBottom: 6 }}>Réponse</h3>
           <div className="small">
             {isInv && <div>Présence : <b>{g.statut === "decline" ? "Ne viendra pas" : `${r.personnes} personne(s)`}</b></div>}
+            {r.evenements?.length > 0 && <div>Événements : <b>{CEREMONIES.filter((c) => r.evenements.includes(c.id)).map((c) => c.court).join(" · ")}</b></div>}
             {r.boissons?.length > 0 && <div>Boissons : <b>{r.boissons.join(", ")}</b></div>}
             {r.cadeaux?.length > 0 && <div>Cadeau(x) : <b>{r.cadeaux.map((x) => gname[x] || "?").join(", ")}</b></div>}
             {Number(r.montant) > 0 && <div>Contribution : <b>{usd(r.montant)}</b> {r.moyen && `via ${r.moyen}`}</div>}

@@ -57,6 +57,15 @@ export default function Dashboard() {
         </div>
 
         <div className="card">
+          <h3>Présence par événement</h3>
+          <p className="small muted" style={{ margin: "2px 0 8px" }}>Personnes confirmées pour chaque cérémonie</p>
+          {CEREMONIES.map((c) => {
+            const n = invites.filter((i) => i.statut === "confirme" && (i.reponse?.evenements || []).includes(c.id)).reduce((a, i) => a + Number(i.reponse?.personnes || 1), 0);
+            return <div className="hbar" key={c.id}><span>{c.court}</span><div className="bar"><i style={{ width: `${(n / Math.max(1, s.placesConf)) * 100}%` }} /></div><b style={{ textAlign: "right" }}>{n}</b></div>;
+          })}
+        </div>
+
+        <div className="card">
           <h3>Boissons choisies</h3>
           <p className="small muted" style={{ margin: "2px 0 8px" }}>Nombre de personnes, d'après les confirmations</p>
           {boissons.length === 0 && <p className="muted small">Pas encore de réponse.</p>}

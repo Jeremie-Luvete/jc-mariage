@@ -47,7 +47,7 @@ service cloud.firestore {
       let r = request.resource.data.reponse;
       return changed.hasOnly(['reponse', 'statut'])
         && r is map
-        && r.keys().hasOnly(['personnes', 'boissons', 'cadeaux', 'montant', 'libre', 'moyen', 'message', 'repondu_le'])
+        && r.keys().hasOnly(['personnes', 'boissons', 'evenements', 'cadeaux', 'montant', 'libre', 'moyen', 'message', 'repondu_le'])
         && r.personnes is int && r.personnes >= 0 && r.personnes <= resource.data.places
         && r.montant is number && r.montant >= 0 && r.montant < 1000000
         && r.message is string && r.message.size() <= 500

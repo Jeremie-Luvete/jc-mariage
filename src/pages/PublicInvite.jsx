@@ -46,7 +46,7 @@ export function Story({ cfg }) {
       <h2 className="mt">Notre histoire</h2>
       <div className="sub">Quelques souvenirs</div>
       <div className="polas">
-        <figure className="pola l"><img src="./photos/souvenir.jpg" alt="Souvenir de l'Exetat 2016-2017" /><figcaption>Exetat 2016-2017</figcaption></figure>
+        <figure className="pola l"><img src="./photos/souvenir.jpg" alt="Un beau souvenir" /><figcaption>Un beau souvenir</figcaption></figure>
         <figure className="pola r"><img src="./photos/oui.jpg" alt="La bague de fiançailles" /><figcaption>Elle a dit oui 💍</figcaption></figure>
       </div>
     </div>
@@ -72,7 +72,7 @@ export default function PublicInvite() {
     <div className="inv-page"><div className="inv-bg" style={{ backgroundImage: "url(photos/fond.jpg)" }} />
       <div className="inv">
         <InvCard cfg={cfg} g={g} over={isInv ? "Invitation au mariage" : "Faire-part de mariage"}>
-          <p className="msg">{cfg.messageAccueil}</p>
+          <p className="msg">{isInv ? cfg.messageAccueil : cfg.messageAccueilFairepart}</p>
           <div className="small" style={{ letterSpacing: 2, textTransform: "uppercase", color: "var(--gold)", fontWeight: 600 }}>{cfg.ville} · {new Date((cfg.ceremonies.dot?.date || "2027-07-17") + "T12:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</div>
         </InvCard>
 
@@ -85,7 +85,7 @@ export default function PublicInvite() {
         <Story cfg={cfg} />
 
         {answered ? <Thanks g={g} cfg={cfg} cadeaux={cadeaux || []} isInv={isInv} onEdit={() => setEditing(true)} />
-          : <RsvpForm g={g} cfg={cfg} cadeaux={cadeaux || []} isInv={isInv} onDone={() => { setEditing(false); scrollTo({ top: 0, behavior: "smooth" }); }} />}
+          : <RsvpForm key={g.id} g={g} cfg={cfg} cadeaux={cadeaux || []} isInv={isInv} onDone={() => { setEditing(false); scrollTo({ top: 0, behavior: "smooth" }); }} />}
 
         <p className="center small mt foot-note">Avec toute notre affection · {cfg.couple}</p>
       </div>
@@ -99,13 +99,16 @@ function RsvpForm({ g, cfg, cadeaux, isInv, onDone }) {
   const [personnes, setPersonnes] = useState(r.personnes || g.places || 1);
   const [boissons, setBoissons] = useState(r.boissons || []);
   const [chosen, setChosen] = useState(r.cadeaux || []);
+  const invited = CEREMONIES.filter((c) => (g.ceremonies || []).includes(c.id));
+  const [evts, setEvts] = useState(r.evenements || []);
+  const toggleE = (id) => setEvts(evts.includes(id) ? evts.filter((x) => x !== id) : [...evts, id]);
   const giftSum = cadeaux.filter((c) => chosen.includes(c.id)).reduce((a, c) => a + Number(c.prix || 0), 0);
   const [libre, setLibre] = useState(r.libre || "");
   const [moyen, setMoyen] = useState(r.moyen || cfg.paiements[0]?.nom || "");
   const [message, setMessage] = useState(r.message || "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const total = giftSum + Number(libre || 0);
+  const total = (isInv ? giftSum : 0) + Number(libre || 0);
   const pay = cfg.paiements.find((p) => p.nom === moyen);
 
   const toggleB = (b) => setBoissons(boissons.includes(b) ? boissons.filter((x) => x !== b) : boissons.length >= 2 ? [boissons[1], b] : [...boissons, b]);
@@ -113,9 +116,10 @@ function RsvpForm({ g, cfg, cadeaux, isInv, onDone }) {
 
   const submit = async () => {
     if (isInv && !presence) return setErr("Merci d'indiquer si vous serez présent(e).");
+    if (isInv && presence === "oui" && invited.length > 0 && evts.length === 0) return setErr("Merci de cocher au moins un événement auquel vous serez présent(e).");
     setErr(""); setBusy(true);
     const no = presence === "non";
-    const reponse = { personnes: no ? 0 : Number(personnes), boissons: no ? [] : boissons, cadeaux: chosen, montant: total, libre: Number(libre || 0), moyen: total > 0 ? moyen : "", message: message.slice(0, 500), repondu_le: Date.now() };
+    const reponse = { personnes: no ? 0 : Number(personnes), boissons: no ? [] : boissons, evenements: no ? [] : evts.filter((e) => invited.some((c) => c.id === e)), cadeaux: isInv ? chosen : [], montant: total, libre: Number(libre || 0), moyen: total > 0 ? moyen : "", message: message.slice(0, 500), repondu_le: Date.now() };
     try {
       await updateItem("invites", g.id, isInv ? { reponse, statut: no ? "decline" : "confirme" } : { reponse });
       onDone();
@@ -136,6 +140,20 @@ function RsvpForm({ g, cfg, cadeaux, isInv, onDone }) {
           </div>
           {presence === "oui" && (
             <>
+              {invited.length > 0 && (
+                <div className="f mt"><span className="lbl">À quels événements serez-vous présent(e) ?</span>
+                  <div className="evts">{invited.map((c) => {
+                    const e = cfg.ceremonies[c.id] || {}; const on = evts.includes(c.id);
+                    return (
+                      <button key={c.id} className={`evt ${on ? "on" : ""}`} onClick={() => toggleE(c.id)} aria-pressed={on}>
+                        <span className={`ck ${on ? "on" : ""}`} aria-hidden="true">✓</span>
+                        <span style={{ flex: 1 }}><b>{c.nom}</b><div className="small">{fmtDate(e.date, { weekday: "long", day: "numeric", month: "long" })}{e.heure && ` · ${e.heure.replace(":", "h")}`}</div></span>
+                        <span className="tag">{on ? "Présent(e)" : "Toucher pour cocher"}</span>
+                      </button>
+                    );
+                  })}</div>
+                </div>
+              )}
               <label className="f mt"><span>Nombre de personnes (maximum {g.places})</span>
                 <div className="opts">{Array.from({ length: Math.max(1, g.places || 1) }, (_, i) => i + 1).map((n) => <button key={n} className={personnes === n ? "on" : ""} onClick={() => setPersonnes(n)}>{n}</button>)}</div>
               </label>
@@ -147,7 +165,24 @@ function RsvpForm({ g, cfg, cadeaux, isInv, onDone }) {
         </div>
       )}
 
-      <div className="inv-sec">
+      {!isInv && (
+        <div className="inv-sec">
+          <h2>Soutenir notre mariage</h2>
+          <div className="sub">Facultatif</div>
+          <p className="small" style={{ color: "#5b5246", textAlign: "center", marginTop: 0 }}>{cfg.messageSoutien}</p>
+          <label className="f mt"><span>Montant de votre soutien (en dollars)</span><input type="number" min="0" inputMode="numeric" value={libre} onChange={(e) => setLibre(e.target.value)} placeholder="0" /></label>
+          {Number(libre) > 0 && (
+            <>
+              <label className="f"><span>Comment souhaitez-vous l'envoyer ?</span>
+                <div className="opts">{[...cfg.paiements.map((p) => p.nom).filter(Boolean), "En main propre"].map((m) => <button key={m} className={moyen === m ? "on" : ""} onClick={() => setMoyen(m)}>{m}</button>)}</div>
+              </label>
+              {pay?.numero && <div className="pay">Envoyez à <b>{pay.numero}</b>{pay.titulaire && <> · au nom de <b>{pay.titulaire}</b></>}<br /><span className="small muted">Indiquez votre nom dans le message du transfert. Vous pouvez envoyer quand vous le souhaitez.</span></div>}
+            </>
+          )}
+        </div>
+      )}
+
+      {isInv && <div className="inv-sec">
         <h2>Un cadeau pour notre foyer</h2>
         <div className="sub">Facultatif</div>
         <p className="small" style={{ color: "#5b5246", textAlign: "center", marginTop: 0 }}>{cfg.messageCadeau}</p>
@@ -169,7 +204,7 @@ function RsvpForm({ g, cfg, cadeaux, isInv, onDone }) {
             {pay?.numero && <div className="pay">Envoyez à <b>{pay.numero}</b>{pay.titulaire && <> · au nom de <b>{pay.titulaire}</b></>}<br /><span className="small muted">Indiquez votre nom dans le message du transfert. Vous pouvez envoyer quand vous le souhaitez.</span></div>}
           </>
         )}
-      </div>
+      </div>}
 
       <div className="inv-sec">
         <h2>Un mot pour les mariés</h2>
@@ -192,11 +227,13 @@ function Thanks({ g, cfg, cadeaux, isInv, onEdit }) {
       <div className="thanks mt">{no ? "Merci de nous avoir prévenus" : "Merci, c'est noté !"}</div>
       <p className="small" style={{ color: "#5b5246" }}>
         {isInv && (no ? "Vous nous manquerez. Merci pour vos pensées." : `Nous vous attendons avec joie : ${r.personnes} personne(s).`)}
+        {r.evenements?.length > 0 && <><br />Événements : {CEREMONIES.filter((c) => r.evenements.includes(c.id)).map((c) => c.court).join(" · ")}</>}
         {r.boissons?.length > 0 && <><br />Boissons : {r.boissons.join(", ")}</>}
+        {!isInv && "Merci du fond du cœur pour votre soutien et vos pensées."}
       </p>
       {Number(r.montant) > 0 && (
         <div className="pay" style={{ textAlign: "left" }}>
-          <b>Votre contribution : {usd(r.montant)}</b>{names.length > 0 && <> ({names.join(", ")})</>}
+          <b>{isInv ? "Votre contribution" : "Votre soutien"} : {usd(r.montant)}</b>{names.length > 0 && <> ({names.join(", ")})</>}
           {pay?.numero ? <><br />À envoyer par {pay.nom} au <b>{pay.numero}</b>{pay.titulaire && ` (${pay.titulaire})`}.</> : r.moyen && <><br />Moyen choisi : {r.moyen}</>}
           {g.contributionRecue && <><br /><span style={{ color: "var(--ok)" }}>✓ Bien reçue, merci infiniment !</span></>}
         </div>

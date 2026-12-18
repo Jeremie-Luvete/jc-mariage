@@ -21,8 +21,12 @@ export const DEFAULT_CONFIG = {
   dateLimite: "2027-06-15",
   messageAccueil:
     "C'est avec une immense joie que nous vous annonçons notre mariage. Votre présence à nos côtés serait pour nous un très beau cadeau.",
+  messageAccueilFairepart:
+    "C'est avec une immense joie que nous vous annonçons notre mariage. Même à distance, nous vous portons dans nos cœurs et serions heureux de vous savoir associé(e) par la pensée et la prière à ce moment unique de notre vie.",
   messageCadeau:
     "Après le mariage, nous serons installés à Lubumbashi. Transporter des cadeaux depuis Kinshasa nous coûterait très cher en frais de voyage. Si vous souhaitez nous offrir un cadeau, nous vous serions reconnaissants d'en donner l'équivalent en argent : nous l'achèterons sur place à Lubumbashi. Vous pouvez choisir un cadeau dans la liste ci-dessous ou indiquer un montant libre.",
+  messageSoutien:
+    "Votre présence dans nos vies est déjà un immense cadeau. Pour la réussite de notre mariage et de son organisation, nous nous permettons, avec humilité et respect, de solliciter votre soutien. Si vous le souhaitez et selon vos possibilités, vous pouvez nous accompagner par une contribution de votre choix. Chaque geste, quel qu'il soit, nous touchera profondément. Que Dieu vous bénisse !",
   boissons: ["Bière", "Sucré (soda)", "Jus naturel", "Eau", "Vin rouge", "Vin blanc", "Champagne", "Whisky"],
   paiements: [
     { nom: "M-Pesa", numero: "", titulaire: "Jérémie Luvete" },
@@ -118,7 +122,7 @@ export function demoSeed() {
       ceremonies: ["dot", "civil", "benediction", "reception"].filter((c, k) => k !== 0 || i % 3 === 0),
       statut, tableId: t != null ? tIds[t] : null, tableNom: t != null ? tables[tIds[t]].nom : null,
       reponse: conf
-        ? { personnes: places, boissons: [boiss[i % boiss.length], boiss[(i + 2) % boiss.length]], cadeaux: g, montant: g.length ? gifts[g[0]].prix : (i % 3 === 0 ? 100 : 0), moyen: i % 2 ? "M-Pesa" : "Airtel Money", message: i % 2 ? "Que Dieu bénisse votre union !" : "", repondu_le: now - i * 86400000 }
+        ? { personnes: places, evenements: ["dot", "civil", "benediction", "reception"].filter((c, k) => (k !== 0 || i % 3 === 0) && (k !== 1 || i % 2 === 0)), boissons: [boiss[i % boiss.length], boiss[(i + 2) % boiss.length]], cadeaux: g, montant: g.length ? gifts[g[0]].prix : (i % 3 === 0 ? 100 : 0), moyen: i % 2 ? "M-Pesa" : "Airtel Money", message: i % 2 ? "Que Dieu bénisse votre union !" : "", repondu_le: now - i * 86400000 }
         : statut === "decline" ? { personnes: 0, message: "Désolée, je serai en voyage. Tous mes vœux !", repondu_le: now } : null,
       contributionRecue: conf && i % 4 === 0,
       cree_le: now - i * 1000,

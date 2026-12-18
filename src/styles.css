@@ -206,3 +206,16 @@ label.f > span { display: block; font-size: 12.5px; color: var(--muted); margin-
 .gift .ck.on { background: var(--green); border-color: var(--green); color: #fff; }
 .gift.on { border-color: var(--green); background: #eef5f1; box-shadow: 0 4px 12px #1f4b3f26; }
 .gift.on .small { color: var(--green) !important; font-weight: 600; }
+
+/* choix des événements */
+.lbl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 7px; font-weight: 500; }
+.evts { display: flex; flex-direction: column; gap: 8px; }
+.evt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); transition: background .15s, border-color .15s; }
+.evt b { font-family: var(--serif); font-size: 19px; font-weight: 600; }
+.evt .small { color: var(--muted); }
+.evt .ck { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #cfc5b3; flex: none; display: grid; place-items: center; color: transparent; font-weight: 800; font-size: 15px; background: #fff; }
+.evt .tag { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.evt.on { border-color: var(--green); background: #eef5f1; box-shadow: 0 4px 12px #1f4b3f26; }
+.evt.on .ck { background: var(--green); border-color: var(--green); color: #fff; }
+.evt.on b { color: var(--green); }
+.evt.on .tag { color: #fff; background: var(--green); padding: 3px 8px; border-radius: 99px; font-weight: 600; }

@@ -34,8 +34,10 @@ export default function Settings({ role, user }) {
 
         <div className="card mb">
           <h3 className="mb">Textes de l'invitation</h3>
-          <Field label="Message d'accueil"><textarea value={f.messageAccueil} onChange={set("messageAccueil")} /></Field>
-          <Field label="Explication sur les cadeaux en argent"><textarea style={{ minHeight: 130 }} value={f.messageCadeau} onChange={set("messageCadeau")} /></Field>
+          <Field label="Pré-invitation : message d'accueil"><textarea value={f.messageAccueil} onChange={set("messageAccueil")} /></Field>
+          <Field label="Pré-invitation : explication sur les cadeaux en argent"><textarea style={{ minHeight: 130 }} value={f.messageCadeau} onChange={set("messageCadeau")} /></Field>
+          <Field label="Faire-part : message d'accueil"><textarea value={f.messageAccueilFairepart} onChange={set("messageAccueilFairepart")} /></Field>
+          <Field label="Faire-part : message de demande de soutien"><textarea style={{ minHeight: 130 }} value={f.messageSoutien} onChange={set("messageSoutien")} /></Field>
           <Field label="Boissons proposées (séparées par des virgules)"><input value={f.boissons.join(", ")} onChange={(e) => setF({ ...f, boissons: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} /></Field>
         </div>
 
