@@ -23,16 +23,20 @@ android {
         }
     }
     signingConfigs {
-        release {
-            storeFile file("release.keystore")
-            storePassword System.getenv("KEYSTORE_PASSWORD")
-            keyAlias "jcmariage"
-            keyPassword System.getenv("KEYSTORE_PASSWORD")
+        // Clé fixe : chaque nouvel APK s'installe par-dessus l'ancien
+        jc {
+            storeFile file("jc-debug.keystore")
+            storePassword "android"
+            keyAlias "jcdebug"
+            keyPassword "android"
         }
     }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.jc
+        }
         release {
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.jc
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

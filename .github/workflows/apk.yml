@@ -5,8 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
-  id-token: write
 concurrency: { group: deploy, cancel-in-progress: true }
 jobs:
   build:
@@ -19,24 +17,18 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
       - run: npm run build
-      # ── Site web (liens d'invitation) ──
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
+      # ── Site web (liens d'invitation) → branche gh-pages ──
+      - name: Publier le site
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
       # ── APK Android ──
       - run: npx cap sync android
-      - name: Clé de signature
-        if: env.KEYSTORE_B64 != ''
-        env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-        run: echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
       - name: Compiler l'APK
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          cd android && chmod +x gradlew
-          if [ -f app/release.keystore ]; then ./gradlew assembleRelease; cp app/build/outputs/apk/release/app-release.apk ../JC-Mariage.apk
-          else ./gradlew assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk ../JC-Mariage.apk; fi
+          cd android && chmod +x gradlew && ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../JC-Mariage.apk
       - uses: actions/upload-artifact@v4
         with: { name: JC-Mariage-apk, path: JC-Mariage.apk }
       - name: Publier l'APK (lien de téléchargement fixe)
@@ -47,10 +39,3 @@ jobs:
           make_latest: true
           files: JC-Mariage.apk
           body: Télécharge JC-Mariage.apk ci-dessous et installe-le sur Android.
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
-    steps:
-      - id: d
-        uses: actions/deploy-pages@v4
