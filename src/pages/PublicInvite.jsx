@@ -21,12 +21,34 @@ export function InvCard({ cfg, g, over, children }) {
   const [a, b] = String(cfg.couple).split("&").map((x) => x.trim());
   return (
     <div className="inv-card">
+      <div className="arch"><img src="./photos/couple.jpg" alt={cfg.couple} /></div>
       <div className="over">{over}</div>
       <Ornament className="orn" />
       <div className="names">{a}<em>&amp;</em>{b}</div>
       <Ornament className="orn" />
       {g && <><div className="dear">Cher(e)</div><div className="guest">{g.nom}</div></>}
       {children}
+    </div>
+  );
+}
+
+export function Story({ cfg }) {
+  const [a, b] = String(cfg.couple).split("&").map((x) => x.trim());
+  return (
+    <div className="inv-sec">
+      <h2>Les mariés</h2>
+      <div className="sub">Deux cœurs, une seule histoire</div>
+      <div className="duo">
+        <figure><img src="./photos/jeremie.jpg" alt={a} /><figcaption>{a}</figcaption></figure>
+        <span className="amp">&amp;</span>
+        <figure><img src="./photos/cynthia.jpg" alt={b} /><figcaption>{b}</figcaption></figure>
+      </div>
+      <h2 className="mt">Notre histoire</h2>
+      <div className="sub">Quelques souvenirs</div>
+      <div className="polas">
+        <figure className="pola l"><img src="./photos/souvenir.jpg" alt="Souvenir de l'Exetat 2016-2017" /><figcaption>Exetat 2016-2017</figcaption></figure>
+        <figure className="pola r"><img src="./photos/oui.jpg" alt="La bague de fiançailles" /><figcaption>Elle a dit oui 💍</figcaption></figure>
+      </div>
     </div>
   );
 }
@@ -39,15 +61,15 @@ export default function PublicInvite() {
   const [editing, setEditing] = useState(false);
 
   useEffect(() => { document.title = "Invitation · Jérémie & Cynthia"; }, []);
-  if (g === undefined || !cfg) return <div className="inv-page"><div className="inv center" style={{ paddingTop: 120 }}><Monogram /><p className="muted">Ouverture de votre invitation…</p></div></div>;
-  if (!g) return <div className="inv-page"><div className="inv center" style={{ paddingTop: 100 }}><Monogram /><h2>Invitation introuvable</h2><p className="muted">Ce lien n'est pas valide. Merci de contacter les mariés.</p></div></div>;
+  if (g === undefined || !cfg) return <div className="inv-page"><div className="inv-bg" style={{ backgroundImage: "url(photos/fond.jpg)" }} /><div className="inv center" style={{ paddingTop: 120 }}><Monogram /><p className="muted">Ouverture de votre invitation…</p></div></div>;
+  if (!g) return <div className="inv-page"><div className="inv-bg" style={{ backgroundImage: "url(photos/fond.jpg)" }} /><div className="inv center" style={{ paddingTop: 100 }}><Monogram /><h2>Invitation introuvable</h2><p className="muted">Ce lien n'est pas valide. Merci de contacter les mariés.</p></div></div>;
 
   const isInv = (g.type || "invite") === "invite";
   const answered = !!g.reponse && !editing;
   const ids = isInv ? g.ceremonies || [] : CEREMONIES.map((c) => c.id);
 
   return (
-    <div className="inv-page">
+    <div className="inv-page"><div className="inv-bg" style={{ backgroundImage: "url(photos/fond.jpg)" }} />
       <div className="inv">
         <InvCard cfg={cfg} g={g} over={isInv ? "Invitation au mariage" : "Faire-part de mariage"}>
           <p className="msg">{cfg.messageAccueil}</p>
@@ -60,10 +82,12 @@ export default function PublicInvite() {
           <Program cfg={cfg} ids={ids} />
         </div>
 
+        <Story cfg={cfg} />
+
         {answered ? <Thanks g={g} cfg={cfg} cadeaux={cadeaux || []} isInv={isInv} onEdit={() => setEditing(true)} />
           : <RsvpForm g={g} cfg={cfg} cadeaux={cadeaux || []} isInv={isInv} onDone={() => { setEditing(false); scrollTo({ top: 0, behavior: "smooth" }); }} />}
 
-        <p className="center small muted mt">Avec toute notre affection · {cfg.couple}</p>
+        <p className="center small mt foot-note">Avec toute notre affection · {cfg.couple}</p>
       </div>
     </div>
   );
@@ -107,7 +131,7 @@ function RsvpForm({ g, cfg, cadeaux, isInv, onDone }) {
           <h2>Votre réponse</h2>
           <div className="sub">Merci de répondre avant le {fmtDate(cfg.dateLimite, { day: "numeric", month: "long", year: "numeric" })}</div>
           <div className="choice">
-            <button className={presence === "oui" ? "on" : ""} onClick={() => setPresence("oui")}>✓ Je serai présent(e)</button>
+            <button className={presence === "oui" ? "on" : ""} onClick={() => setPresence("oui")}>Je serai présent(e)</button>
             <button className={presence === "non" ? "on" : ""} onClick={() => setPresence("non")}>Je ne pourrai pas venir</button>
           </div>
           {presence === "oui" && (
@@ -129,6 +153,7 @@ function RsvpForm({ g, cfg, cadeaux, isInv, onDone }) {
         <p className="small" style={{ color: "#5b5246", textAlign: "center", marginTop: 0 }}>{cfg.messageCadeau}</p>
         {sorted.map((c) => (
           <button key={c.id} className={`gift ${chosen.includes(c.id) ? "on" : ""}`} onClick={() => toggleG(c.id)}>
+            <span className={`ck ${chosen.includes(c.id) ? "on" : ""}`} aria-hidden="true">✓</span>
             <span className="e">{c.icone || "🎁"}</span>
             <span style={{ flex: 1 }}>{c.nom}<div className="small muted">{chosen.includes(c.id) ? "✓ Choisi" : "Toucher pour choisir"}</div></span>
             <span className="p">{usd(c.prix)}</span>

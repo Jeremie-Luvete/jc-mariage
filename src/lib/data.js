@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { firebaseConfig, PUBLIC_URL } from "../firebase-config";
 import { demoSeed } from "./seed";
 
-export const DEMO = !firebaseConfig.apiKey;
+export const DEMO = !firebaseConfig.apiKey || import.meta.env.VITE_DEMO === "1";
 
 let fb = null; // { db, auth, fs, fa }
 async function firebase() {
